@@ -29,9 +29,9 @@ jobs:
         with:
           channel: stable
 
-     - name: Generate Android project
-  run: |
-    flutter create --org com.novaai --project-name nova_ai --platforms=android .
+      - name: Generate Android project
+        run: |
+          flutter create --org com.novaai --project-name nova_ai --platforms=android .
 
       - name: Install dependencies
         run: flutter pub get
@@ -45,3 +45,4 @@ jobs:
           name: NOVA-AI-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
