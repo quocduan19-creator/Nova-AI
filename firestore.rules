@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Each user can only touch their own conversations. Everything else is denied.
+// NOT tested with the Firebase emulator in the build workspace (no network) - test after deploying.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validConversation(d) {
+      return d.keys().hasOnly(['title', 'preview', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() <= 120
+        && d.preview is string && d.preview.size() <= 200
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function validMessage(d) {
+      return d.keys().hasOnly(['role', 'content', 'status', 'createdAt', 'errorText'])
+        && d.role in ['user', 'assistant']
+        && d.content is string && d.content.size() <= 100000
+        && d.status in ['complete', 'stopped', 'error']
+        && d.createdAt is timestamp
+        && (!('errorText' in d) || (d.errorText is string && d.errorText.size() <= 500));
+    }
+
+    match /users/{uid}/conversations/{cid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validConversation(request.resource.data);
+
+      match /messages/{mid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validMessage(request.resource.data);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

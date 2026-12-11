@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOVA AI — Cosmic UI Prototype</title>
+<style>
+/* ===== Design tokens (mirror lib/shared/theme/cosmic_colors.dart) ===== */
+:root{
+  --space:#090719; --space2:#17102F; --p:#7257E8; --v:#A895F5; --b:#526BFF; --gold:#F5C76B; --gold2:#E0A93B;
+  --bg-a:#090719; --bg-b:#17102F; --text:#FFFFFF; --text2:rgba(255,255,255,.76); --text3:rgba(255,255,255,.56);
+  --card:rgba(255,255,255,.07); --card-strong:rgba(255,255,255,.12); --cardb:rgba(168,149,245,.26);
+  --input:rgba(22,15,56,.82); --inputb:rgba(168,149,245,.55); --solid:rgba(34,25,82,.80); --hdr:rgba(12,8,32,.62);
+  --shadow:0 10px 30px rgba(5,3,18,.5); --star:#fff; --nav:rgba(14,10,35,.82);
+  --nebula1:rgba(114,87,232,.34); --nebula2:rgba(82,107,255,.26); --nebula3:rgba(168,149,245,.16);
+  --danger:#FF7B8A; --ok:#6FE3B0;
+  --r:20px; --r-sm:14px;
+}
+[data-theme=light]{
+  --bg-a:#F8F9FC; --bg-b:#ECE8FB; --text:#202033; --text2:#4B4B63; --text3:#6B6B80;
+  --card:rgba(255,255,255,.78); --card-strong:rgba(255,255,255,.95); --cardb:rgba(114,87,232,.22);
+  --input:rgba(255,255,255,.96); --inputb:rgba(114,87,232,.45); --solid:rgba(255,255,255,.95); --hdr:rgba(248,249,252,.7);
+  --shadow:0 10px 28px rgba(114,87,232,.16); --star:#7257E8; --nav:rgba(255,255,255,.88);
+  --nebula1:rgba(114,87,232,.20); --nebula2:rgba(82,107,255,.15); --nebula3:rgba(168,149,245,.22);
+  --danger:#C4324A; --ok:#12805A;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg-a);color:var(--text);overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+
+/* ===== CosmicBackground ===== */
+.app{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.cosmos{position:absolute;inset:0;z-index:0;overflow:hidden;
+  background:
+   radial-gradient(120% 55% at 50% -8%, var(--nebula1) 0%, transparent 62%),
+   radial-gradient(75% 45% at 105% 42%, var(--nebula2) 0%, transparent 62%),
+   radial-gradient(70% 45% at -8% 78%, var(--nebula3) 0%, transparent 64%),
+   linear-gradient(180deg,var(--bg-b) 0%,var(--bg-a) 72%)}
+.cosmos svg.stars{position:absolute;inset:0;width:100%;height:100%}
+.cosmos .tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.nova{position:absolute;pointer-events:none;width:var(--s);height:var(--s);left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
+.nova .glow{position:absolute;inset:-110%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.92) 0 3%,rgba(168,149,245,.62) 9%,rgba(114,87,232,.28) 26%,rgba(82,107,255,.10) 44%,transparent 66%);
+  animation:pulse 6s ease-in-out infinite}
+[data-theme=light] .nova .glow{background:radial-gradient(circle,rgba(255,255,255,1) 0 3%,rgba(168,149,245,.55) 10%,rgba(114,87,232,.20) 28%,transparent 62%)}
+.nova i{position:absolute;left:50%;top:50%;height:2px;width:200%;transform:translate(-50%,-50%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 50%,transparent)}
+[data-theme=light] .nova i{background:linear-gradient(90deg,transparent,rgba(114,87,232,.55) 50%,transparent)}
+.nova i.v{transform:translate(-50%,-50%) rotate(90deg)}
+.nova i.d{width:150%;opacity:.45;transform:translate(-50%,-50%) rotate(45deg)}
+.nova i.e{width:150%;opacity:.45;transform:translate(-50%,-50%) rotate(-45deg)}
+.nova .core{position:absolute;inset:32%;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px rgba(255,255,255,.8),0 0 50px 16px rgba(168,149,245,.7)}
+[data-theme=light] .nova .core{background:#fff;box-shadow:0 0 16px 5px rgba(114,87,232,.5)}
+.nova.gold .glow{background:radial-gradient(circle,rgba(255,255,255,.95) 0 3%,rgba(245,199,107,.7) 10%,rgba(224,169,59,.3) 28%,rgba(114,87,232,.12) 46%,transparent 66%)}
+.nova.gold i{background:linear-gradient(90deg,transparent,rgba(255,236,190,.95) 50%,transparent)}
+[data-theme=light] .nova.gold .glow{background:radial-gradient(circle,rgba(255,246,214,1) 0 4%,rgba(245,199,107,.85) 12%,rgba(224,169,59,.42) 30%,rgba(114,87,232,.12) 50%,transparent 68%)}
+[data-theme=light] .nova.gold i{background:linear-gradient(90deg,transparent,rgba(196,134,18,.8) 50%,transparent)}
+[data-theme=light] .nova.gold .core{background:#fff3cf;box-shadow:0 0 16px 6px rgba(224,169,59,.75),0 0 40px 12px rgba(245,199,107,.5)}
+.goldtext{color:var(--gold)}[data-theme=light] .goldtext{color:#8a5a00}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.07);opacity:1}}
+.orbit{position:absolute;left:50%;top:50%;border:1px solid rgba(168,149,245,.28);border-radius:50%;transform:translate(-50%,-50%)}
+.orbit::after{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--v)}
+.orbit{animation:spin 24s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== Layout ===== */
+.view{position:relative;z-index:1;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.wrap{width:100%;max-width:600px;margin:0 auto;padding:12px 18px 28px}
+.has-nav .wrap{padding-bottom:110px}
+.top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;margin:0 -18px;padding:10px 18px 14px}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--hdr);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.top h1{flex:1;font-size:20px;font-weight:650;letter-spacing:.2px}
+.icon-btn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--solid);border:1px solid var(--cardb);color:var(--text);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);flex:none}
+.icon-btn.glow{box-shadow:0 0 18px rgba(114,87,232,.55)}
+h2{font-size:17px;font-weight:650;margin:22px 0 10px}
+.sub{color:var(--text2);font-size:14px;line-height:1.5}
+.muted{color:var(--text3);font-size:12.5px}
+
+/* ===== GlassCard / GradientButton / inputs ===== */
+.glass{background:var(--card);border:1px solid var(--cardb);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:16px}
+.glass.tap{cursor:pointer;transition:transform .15s}
+.glass.tap:active{transform:scale(.98)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 20px;border-radius:16px;font-weight:650;font-size:16px;color:#fff;
+  background:linear-gradient(135deg,var(--p) 0%,var(--b) 100%);box-shadow:0 0 26px rgba(114,87,232,.5),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn.sm{width:auto;min-height:40px;padding:0 16px;font-size:14px;border-radius:13px}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--inputb);box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,#F5C76B,#E0A93B);color:#2a1a05;box-shadow:0 0 26px rgba(245,199,107,.42),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger);box-shadow:none}
+.field{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:16px;background:var(--input);border:1.5px solid var(--inputb);margin-bottom:12px}
+.field input,.field textarea{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font-size:15.5px}
+.field textarea{padding:14px 0;resize:none;min-height:90px;line-height:1.5}
+.field.area{align-items:flex-start}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
+.field:focus-within{border-color:var(--v);box-shadow:0 0 0 3px rgba(168,149,245,.25)}
+.field .ic{color:var(--v);flex:none}
+label.l{display:block;font-size:13px;color:var(--text2);margin:6px 2px 7px;font-weight:550}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;font-size:13.5px;font-weight:550;background:var(--solid);border:1px solid var(--cardb);color:var(--text);white-space:nowrap}
+.chip.on{background:linear-gradient(135deg,var(--p),var(--b));border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(114,87,232,.5)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tag{display:inline-block;font-size:11px;font-weight:650;padding:3px 8px;border-radius:999px;background:rgba(245,199,107,.16);color:var(--gold);border:1px solid rgba(245,199,107,.4);letter-spacing:.3px}
+[data-theme=light] .tag{color:#8a5a00;background:rgba(245,199,107,.3)}
+.tag.p{background:rgba(114,87,232,.2);color:var(--v);border-color:rgba(168,149,245,.4)}
+[data-theme=light] .tag.p{color:#4c35b8}
+.ico-badge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,rgba(114,87,232,.9),rgba(82,107,255,.75));box-shadow:0 0 16px rgba(114,87,232,.45)}
+.ico-badge.sm{width:38px;height:38px;border-radius:12px}
+.row{display:flex;align-items:center;gap:12px}
+.row .grow{flex:1;min-width:0}
+.row b{display:block;font-size:15px;font-weight:600}
+.row span.s{display:block;font-size:13px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{display:flex;flex-direction:column;gap:10px}
+.chev{color:var(--text3)}
+.toggle{width:50px;height:30px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid var(--inputb);position:relative;flex:none;transition:.2s}
+[data-theme=light] .toggle{background:rgba(32,32,51,.14)}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.toggle.on{background:linear-gradient(135deg,var(--p),var(--b));border-color:transparent;box-shadow:0 0 14px rgba(114,87,232,.55)}
+.toggle.on::after{left:23px}
+.divider{height:1px;background:var(--cardb);margin:2px 0}
+.center{text-align:center}
+
+/* ===== Bottom nav ===== */
+.nav{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:8px 14px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.nav .in{width:100%;max-width:560px;display:flex;justify-content:space-around;align-items:center;background:var(--nav);border:1px solid var(--cardb);border-radius:26px;padding:8px 6px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--text3);min-width:56px;padding:4px 6px;font-weight:550}
+.nav button.on{color:var(--text)}
+.nav button.on .ic{color:var(--v);filter:drop-shadow(0 0 6px rgba(168,149,245,.9))}
+.nav button.navmic{margin-top:-26px}
+.nav button.navmic .orb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#b9a8ff,#7257E8 55%,#3a2a9c);box-shadow:0 0 26px rgba(114,87,232,.8),0 0 0 4px rgba(168,149,245,.18)}
+
+/* ===== Splash ===== */
+.splash{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;text-align:center;padding:40px 24px;cursor:pointer}
+.wordmark{font-size:40px;font-weight:800;letter-spacing:10px;margin-top:150px;padding-left:10px;background:linear-gradient(180deg,#fff 20%,var(--v));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+[data-theme=light] .wordmark{background:linear-gradient(180deg,#3a2a9c,var(--p));-webkit-background-clip:text;background-clip:text}
+.wordmark span{font-weight:300}
+.slogan{margin-top:14px;font-size:15px;letter-spacing:.6px;color:var(--text2)}
+.loadbar{width:150px;height:3px;border-radius:3px;margin-top:46px;background:rgba(168,149,245,.22);overflow:hidden}
+.loadbar::after{content:"";display:block;width:45%;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--p),var(--b));animation:ld 1.6s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+
+/* ===== Onboarding / Auth ===== */
+.hero{position:relative;height:230px;margin:6px 0 10px}
+.dots{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.dots i{width:8px;height:8px;border-radius:8px;background:rgba(168,149,245,.35)}
+.dots i.on{width:26px;background:linear-gradient(90deg,var(--p),var(--b));box-shadow:0 0 10px rgba(114,87,232,.7)}
+h1.big{font-size:30px;line-height:1.2;font-weight:750;letter-spacing:.2px}
+.grad{background:linear-gradient(90deg,var(--v),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=light] .grad{background:linear-gradient(90deg,var(--p),var(--b));-webkit-background-clip:text;background-clip:text}
+.link{color:var(--v);font-weight:600;font-size:14.5px}
+[data-theme=light] .link{color:#5a3fd0}
+.or{display:flex;align-items:center;gap:12px;color:var(--text3);font-size:13px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--cardb)}
+
+/* ===== Home ===== */
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--p),var(--b));box-shadow:0 0 0 2px rgba(168,149,245,.5),0 0 16px rgba(114,87,232,.5);flex:none}
+.askbox{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:20px;background:var(--input);border:1.5px solid var(--inputb);box-shadow:0 0 24px rgba(114,87,232,.28)}
+.askbox input{flex:1;background:none;border:0;outline:0;font-size:15.5px;color:var(--text);min-width:0}
+.askbox input::placeholder{color:var(--text3)}
+.askbox textarea{flex:1;min-width:0;background:none;border:0;outline:0;resize:none;font-size:15.5px;color:var(--text);padding:0;max-height:120px;overflow-y:auto;scrollbar-width:none}
+.askbox textarea::placeholder{color:var(--text3)}
+[data-copy-code]{cursor:pointer}
+[data-form-msg]:empty{display:none}
+.composer .cbox{width:100%;max-width:560px}
+.atts{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px 8px}
+.atts[hidden]{display:none}
+.att{position:relative;width:58px;height:58px;border-radius:12px;overflow:hidden;border:1px solid var(--cardb);background:var(--solid)}
+.att img{width:100%;height:100%;object-fit:cover;display:block}
+.att.busy img{opacity:.35}
+.att.busy::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid var(--text3);border-top-color:var(--v);animation:attspin .8s linear infinite}
+@keyframes attspin{to{transform:rotate(360deg)}}
+.att button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;border:0;padding:0}
+.attmsg{flex-basis:100%;font-size:13px;color:var(--danger);line-height:1.4}
+.attmsg.info{color:var(--text3)}
+.askbox .attach{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:var(--text2);background:none;border:0;padding:0}
+.bubble .imgs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.bubble .imgs img{max-width:150px;max-height:150px;border-radius:12px;display:block;object-fit:cover}
+.bubble .imgs+br{display:none}
+.view.dropping{outline:2px dashed var(--v);outline-offset:-8px}
+.send{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none;background:linear-gradient(135deg,var(--p),var(--b));box-shadow:0 0 20px rgba(114,87,232,.75)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (min-width:700px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.fcard{display:flex;flex-direction:column;gap:12px;min-height:118px}
+.fcard b{display:block;font-size:15.5px;margin-bottom:3px}.fcard span{display:block;font-size:12.5px;color:var(--text3);line-height:1.35}
+.promo{position:relative;overflow:hidden;border-color:rgba(245,199,107,.45);background:linear-gradient(135deg,rgba(114,87,232,.35),rgba(82,107,255,.16))}
+.promo .nova{--s:46px}
+
+/* ===== Chat ===== */
+.msgs{display:flex;flex-direction:column;gap:14px}
+.bubble{max-width:86%;padding:12px 15px;border-radius:18px;font-size:15px;line-height:1.55;border:1px solid var(--cardb)}
+.bubble.user{align-self:flex-end;background:linear-gradient(135deg,rgba(114,87,232,.85),rgba(82,107,255,.7));border-color:rgba(255,255,255,.2);color:#fff;border-bottom-right-radius:6px;box-shadow:0 0 20px rgba(114,87,232,.35)}
+.bubble.ai{align-self:flex-start;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-left-radius:6px;box-shadow:var(--shadow)}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);margin-bottom:6px;font-weight:600;letter-spacing:.4px}
+.who .mini{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,var(--v) 45%,var(--p));box-shadow:0 0 10px var(--v)}
+.code{margin:10px 0 4px;border-radius:12px;background:rgba(5,3,18,.7);border:1px solid rgba(168,149,245,.3);overflow:hidden}
+[data-theme=light] .code{background:#1d1640}
+.code .h{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:12px;color:#bdb2f5;border-bottom:1px solid rgba(168,149,245,.22)}
+.code pre{padding:10px 12px;font:12.5px/1.55 ui-monospace,Consolas,monospace;color:#e8e4ff;overflow-x:auto}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);padding:6px 10px;border-radius:10px;background:var(--card);border:1px solid var(--cardb)}
+.composer{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(180deg,transparent,var(--bg-a) 60%)}
+.composer .askbox{width:100%;max-width:560px}
+.stop{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:9px 16px;border-radius:999px;background:var(--card-strong);border:1px solid var(--inputb);font-size:13.5px;font-weight:600}
+.typing i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--v);animation:bn 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bn{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+
+/* ===== Voice ===== */
+.voice{display:flex;flex-direction:column;align-items:center;min-height:100%;padding:12px 22px 28px;text-align:center}
+.vtop{align-self:stretch;display:flex;justify-content:space-between}
+.transcript{margin-top:20px;font-size:22px;line-height:1.4;font-weight:600;max-width:420px}
+.transcript small{display:block;font-size:14px;font-weight:500;color:var(--text2);margin-top:10px}
+.micwrap{position:relative;width:210px;height:210px;margin:34px 0 18px;display:grid;place-items:center}
+.micwrap .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(168,149,245,.5);animation:rp 3s ease-out infinite}
+.micwrap .ring:nth-child(2){animation-delay:1s}.micwrap .ring:nth-child(3){animation-delay:2s}
+@keyframes rp{0%{transform:scale(.62);opacity:.9}100%{transform:scale(1.28);opacity:0}}
+.mic{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 32% 26%,#d6ccff 0,#8d74f2 30%,#5a3fd8 62%,#2a1c82);
+  box-shadow:0 0 60px 8px rgba(114,87,232,.75),0 0 120px 20px rgba(82,107,255,.35),inset 0 -10px 24px rgba(20,10,80,.5),inset 0 6px 14px rgba(255,255,255,.35)}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:70px;margin:6px 0}
+.wave i{display:block;width:4px;border-radius:4px;height:14px;background:linear-gradient(180deg,var(--v),var(--b));box-shadow:0 0 8px rgba(114,87,232,.7);animation:wv 1.1s ease-in-out infinite;animation-delay:calc(var(--i)*-.09s)}
+@keyframes wv{0%,100%{height:10px}50%{height:calc(16px + var(--h)*1px)}}
+.vctl{display:flex;gap:18px;align-items:center;margin-top:20px}
+
+/* ===== Vision ===== */
+.drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:26px 16px;border:1.5px dashed var(--inputb);background:var(--card);border-radius:var(--r);position:relative;overflow:hidden}
+.photo{position:relative;height:210px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#1c1250 0%,#5a3fd8 48%,#e58fc8 72%,#2a1a63 73%);border:1px solid rgba(255,255,255,.2)}
+.photo .sun{position:absolute;left:62%;top:40%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd9a8 55%,transparent 72%)}
+.photo .m1{position:absolute;left:-10%;bottom:0;width:70%;height:46%;background:#150d3a;clip-path:polygon(0 100%,38% 12%,100% 100%)}
+.photo .m2{position:absolute;right:-12%;bottom:0;width:80%;height:36%;background:#0c0726;clip-path:polygon(0 100%,52% 8%,100% 100%)}
+.progress{height:8px;border-radius:8px;background:rgba(168,149,245,.22);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--p),var(--b));box-shadow:0 0 10px rgba(114,87,232,.8)}
+
+/* ===== Premium ===== */
+.crown-hero{position:relative;height:210px;margin-bottom:6px}
+.plan{position:relative}
+.plan.prem{border:1.5px solid rgba(245,199,107,.7);background:linear-gradient(160deg,rgba(114,87,232,.32),rgba(245,199,107,.10));box-shadow:0 0 36px rgba(245,199,107,.22),var(--shadow)}
+.plan h3{font-size:19px;margin-bottom:2px}
+.feat{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:9px 0;line-height:1.4}
+.feat .ic{flex:none;margin-top:1px;color:var(--ok)}
+.plan.prem .feat .ic{color:var(--gold)}
+[data-theme=light] .plan.prem .feat .ic{color:#9a6a00}
+
+/* ===== Stats ===== */
+.donut{--pct:40;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--b) calc(var(--pct)*1%),rgba(168,149,245,.2) 0)}
+.donut .inner{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--bg-b);font-weight:750;font-size:20px;line-height:1.1}
+.donut .inner small{display:block;font-size:11px;color:var(--text3);font-weight:500}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:6px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--v),var(--p));box-shadow:0 0 12px rgba(114,87,232,.5)}
+.bars span{font-size:11px;color:var(--text3)}
+
+/* ===== States ===== */
+.state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:36px 20px}
+.state .art{position:relative;width:120px;height:90px;margin-bottom:6px}
+.state .art .nova{--s:26px;--x:50%;--y:50%}
+.state h3{font-size:18px}
+.skel{height:64px;border-radius:var(--r);background:linear-gradient(100deg,var(--card) 30%,var(--card-strong) 50%,var(--card) 70%);background-size:220% 100%;border:1px solid var(--cardb);animation:sk 1.6s linear infinite}
+@keyframes sk{from{background-position:120% 0}to{background-position:-120% 0}}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--b);box-shadow:0 0 8px var(--b);flex:none}
+.bar-storage{height:10px;border-radius:10px;background:rgba(168,149,245,.22);overflow:hidden}
+.bar-storage i{display:block;height:100%;width:34%;background:linear-gradient(90deg,var(--p),var(--b))}
+.swap{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--p),var(--b));color:#fff;box-shadow:0 0 18px rgba(114,87,232,.7);flex:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ===== icons ===== */
+const I={
+home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',
+doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+translate:'<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M12 5c0 3-3 6-7 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>',
+pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/>',
+send:'<path d="M4 12l16-8-6 16-3-6z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+edit:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+chev:'<path d="M9 6l6 6-6 6"/>',
+back:'<path d="M15 6l-6 6 6 6"/>',
+swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+star:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z"/>',
+check:'<path d="M5 12l5 5 9-10"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+moon:'<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>',
+brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+kbd:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>',
+download:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'
+};
+const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ===== CosmicBackground (shared, one implementation) ===== */
+function rng(seed){let s=seed;return()=>((s=(s*1664525+1013904223)%4294967296)/4294967296)}
+function starsSvg(){
+  const r=rng(7);let out='';
+  for(let i=0;i<110;i++){
+    const x=r()*100,y=r()*100,s=r()<.1?1.6:r()<.4?1.1:.7,o=.25+r()*.6,tw=r()<.12?' class="tw" style="animation-delay:'+(r()*4).toFixed(1)+'s"':'';
+    out+=`<circle cx="${x.toFixed(2)}%" cy="${y.toFixed(2)}%" r="${s}" fill="var(--star)" opacity="${o.toFixed(2)}"${tw}/>`;
+  }
+  return `<svg class="stars" aria-hidden="true">${out}</svg>`;
+}
+const novaEl=(o={})=>`<div class="nova ${o.gold?'gold':''}" style="--s:${o.s||40}px;--x:${o.x||'50%'};--y:${o.y||'50%'};${o.op?'opacity:'+o.op:''}"><div class="glow"></div><i></i><i class="v"></i><i class="d"></i><i class="e"></i><div class="core"></div></div>`;
+function cosmos(kind){
+  // kind: 'hero' (splash: large centred nova) | 'std' (subtle nova top-right) | 'gold'
+  let n='';
+  if(kind==='hero') n=`<div class="orbit" style="width:250px;height:250px;top:34%"></div><div class="orbit" style="width:360px;height:360px;top:34%;animation-duration:38s"></div>`+novaEl({s:96,x:'50%',y:'34%'});
+  else if(kind==='gold') n=novaEl({s:30,x:'92%',y:'4.5%',op:.75,gold:1});
+  else n=novaEl({s:24,x:'92%',y:'4.5%',op:.7});
+  return `<div class="cosmos">${starsSvg()}${n}</div>`;
+}
+
+/* ===== shared pieces ===== */
+const topbar=(title,right='')=>`<header class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><h1>${title}</h1>${right}</header>`;
+const field=(icon,ph,type='text',val='',key='')=>`<div class="field">${ic(icon,20)}<input type="${type}" placeholder="${ph}" value="${val}" aria-label="${ph}"${key?` data-f="${key}" autocomplete="${key==='name'?'name':key==='email'?'email':'off'}"`:''}></div>`;
+/* ---- local profile (this device only). NOT a real account: no server, no password check. ---- */
+const PROFILE_KEY='nova_ai_profile_v1';
+function getProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');return p&&typeof p.name==='string'&&p.name?{name:p.name.slice(0,60),email:String(p.email||'').slice(0,120)}:null}catch(e){return null}}
+function setProfile(p){try{p?localStorage.setItem(PROFILE_KEY,JSON.stringify(p)):localStorage.removeItem(PROFILE_KEY)}catch(e){}}
+const profName=()=>{const p=getProfile();return p?p.name:'Guest'};
+const profInitials=()=>{const w=profName().trim().split(/\s+/).filter(Boolean);return ((w[0]||'G')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()};
+const nameFromEmail=e=>{const l=String(e).split('@')[0].replace(/[._-]+/g,' ').trim();return l?l.replace(/\b\w/g,c=>c.toUpperCase()):'User'};
+const greeting=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
+const formMsg=()=>`<p data-form-msg role="alert" style="color:var(--danger);font-size:13.5px;margin:-6px 2px 12px"></p>`;
+const toggle=(on)=>`<div class="toggle ${on?'on':''}" role="switch" aria-checked="${!!on}" data-toggle></div>`;
+const tab=(id,label,icon,act)=>`<button class="${act===id?'on':''}" data-go="${id}">${ic(icon,23)}<span>${label}</span></button>`;
+const nav=(act)=>`<nav class="nav"><div class="in">${tab('home','Home','home',act)}${tab('chat','Chat','chat',act)}<button class="navmic" data-go="voice" aria-label="Voice"><div class="orb">${ic('mic',26)}</div></button>${tab('history','History','clock',act)}${tab('profile','Profile','user',act)}</div></nav>`;
+const stateView=(kind,{title,text,cta,go}={})=>{
+  if(kind==='loading')return `<div class="list" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`;
+  if(kind==='error')return `<div class="state glass"><div class="ico-badge" style="background:linear-gradient(135deg,#c4324a,#7a2a8a)">${ic('alert',24)}</div><h3>Something went wrong</h3><p class="sub">We couldn't load this. Check your connection and try again.</p><button class="btn sm" data-go="${go||'home'}">${ic('refresh',18)} Retry</button></div>`;
+  return `<div class="state"><div class="art">${novaEl({s:26})}</div><h3>${title}</h3><p class="sub">${text}</p>${cta?`<button class="btn sm" data-go="${go}">${cta}</button>`:''}</div>`;
+};
+const page=(inner,{nav:n,bg='std',composer}={})=>({inner,nav:n,bg,composer});
+
+/* ===== screens ===== */
+let obStep=0;
+const S={};
+S.splash=()=>page(`<div class="splash" data-go="onboarding"><div class="wordmark">NOVA <span>AI</span></div><div class="slogan">One AI. Endless Possibilities.</div><div class="loadbar"></div></div>`,{bg:'hero'});
+
+S.onboarding=()=>{
+  const steps=[
+   {t:'Meet <span class="grad">NOVA</span>',d:'A star that suddenly shines brighter. Your AI assistant for chat, voice, vision and more.',ic:'spark'},
+   {t:'Everything in <span class="grad">one AI</span>',d:'Ask, translate, write, summarize documents and understand images — in one place.',ic:'globe'},
+   {t:'You stay <span class="grad">in control</span>',d:'Memory is optional and fully editable. Your data stays private and deletable.',ic:'shield'}];
+  const s=steps[obStep];
+  return page(`<div class="wrap" style="min-height:100%;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:flex-end"><button class="chip" data-go="login">Skip</button></div>
+    <div class="hero">${novaEl({s:60,x:'50%',y:'50%'})}<div class="orbit" style="width:200px;height:200px"></div></div>
+    <div class="center" style="margin-top:20px"><div class="glass" style="display:inline-grid;place-items:center;width:64px;height:64px;padding:0;border-radius:20px;margin-bottom:18px"><span style="color:var(--v)">${ic(s.ic,30)}</span></div>
+    <h1 class="big">${s.t}</h1><p class="sub" style="margin:12px auto 0;max-width:320px">${s.d}</p></div>
+    <div style="flex:1"></div>
+    <div class="dots">${steps.map((_,i)=>`<i class="${i===obStep?'on':''}"></i>`).join('')}</div>
+    <button class="btn" data-ob>${obStep===2?'Get started':'Next'} ${ic('chev',20)}</button></div>`);
+};
+
+S.login=()=>page(`<div class="wrap">
+  <div class="hero" style="height:150px">${novaEl({s:46})}</div>
+  <div class="center"><h1 class="big">Welcome <span class="grad">back</span></h1><p class="sub" style="margin-top:8px">Sign in to continue to NOVA AI</p></div>
+  <div style="margin-top:26px">${field('mail','Email address','email','','email')}${field('lock','Password','password','','password')}</div>
+  <div style="text-align:right;margin:-2px 0 18px"><button class="link" data-go="forgot">Forgot password?</button></div>
+  ${formMsg()}<button class="btn" data-login>Sign in</button>
+  <div class="or">or continue with</div>
+  <button class="btn ghost" data-google>${ic('globe',20)} Continue with Google</button>
+  <p class="center sub" style="margin-top:22px">New to NOVA? <button class="link" data-go="register">Create account</button></p></div>`);
+
+S.register=()=>page(`<div class="wrap">${topbar('Create account')}
+  <div class="hero" style="height:110px">${novaEl({s:38})}</div>
+  <div class="center" style="margin-bottom:22px"><h1 class="big" style="font-size:26px">Join <span class="grad">NOVA AI</span></h1><p class="sub" style="margin-top:8px">One AI. Endless Possibilities.</p></div>
+  ${field('user','Full name','text','','name')}${field('mail','Email address','email','','email')}${field('lock','Password (8+ characters)','password','','password')}${field('lock','Confirm password','password','','password2')}
+  <p class="muted" style="margin:2px 2px 16px">By creating an account you agree to the Terms and Privacy Policy.</p>
+  ${formMsg()}<button class="btn" data-register>Create account</button>
+  <p class="center sub" style="margin-top:20px">Already have an account? <button class="link" data-go="login">Sign in</button></p></div>`);
+
+S.forgot=()=>page(`<div class="wrap">${topbar('Reset password')}
+  <div class="hero" style="height:150px">${novaEl({s:42})}</div>
+  <div class="center" style="margin-bottom:24px"><h1 class="big" style="font-size:26px">Forgot your <span class="grad">password</span>?</h1><p class="sub" style="margin:10px auto 0;max-width:320px">Enter your email and we'll send you a link to set a new one.</p></div>
+  ${field('mail','Email address','email')}<div style="height:6px"></div>
+  <button class="btn" data-go="login">Send reset link</button>
+  <p class="center sub" style="margin-top:20px"><button class="link" data-go="login">Back to sign in</button></p></div>`);
+
+S.home=()=>page(`<div class="wrap">
+  <div class="row" style="padding:8px 0 18px"><div class="avatar">${esc(profInitials())}</div><div class="grow"><div class="muted">${greeting()}</div><b style="font-size:19px">${esc(profName())}</b></div>
+   <button class="icon-btn" data-go="notifications" aria-label="Notifications" style="position:relative">${ic('bell')}<span class="dot" style="position:absolute;top:9px;right:10px;background:#ff7bd0;box-shadow:0 0 8px #ff7bd0"></span></button></div>
+  <h1 class="big" style="font-size:27px;margin-bottom:16px">What can <span class="grad">NOVA</span> help<br>you with today?</h1>
+  <div class="askbox" data-go="chat" role="button"><input placeholder="Ask NOVA anything…" aria-label="Ask NOVA" readonly><span class="send">${ic('send',20)}</span></div>
+  <h2>AI features</h2>
+  <div class="grid2 grid3">
+   ${[['chat','AI Chat','Ask anything','chat'],['mic','AI Voice','Talk naturally','voice'],['image','AI Vision','Understand images','vision'],['doc','AI Document','Summarize PDFs','document'],['translate','Translator','Any language','translator'],['pen','AI Writing','Emails & more','writing']]
+   .map(f=>`<div class="glass tap fcard" data-go="${f[3]}"><div class="ico-badge">${ic(f[0],22)}</div><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join('')}
+  </div>
+  <div class="row" style="margin:22px 0 10px"><h2 style="margin:0;flex:1">Recent conversations</h2><button class="link" data-go="history">View all</button></div>
+  <div class="list">${[['Plan a trip to Japan','Best time to see autumn colors…','2m ago'],['Summarize Q3 report','The report highlights three…','Yesterday']]
+   .map(c=>`<div class="glass tap row" data-go="chat"><div class="ico-badge sm">${ic('chat',18)}</div><div class="grow"><b>${c[0]}</b><span class="s">${c[1]}</span></div><span class="muted">${c[2]}</span></div>`).join('')}</div>
+  <div class="glass promo tap" data-go="subscription" style="margin-top:22px;padding:18px"><div class="row"><div class="grow"><span class="tag">PREMIUM</span><b style="font-size:18px;margin-top:8px">Unlock the full power of NOVA</b><span class="s" style="white-space:normal">Advanced models, more documents, higher limits.</span></div>
+   <div style="position:relative;width:70px;height:70px;flex:none">${novaEl({s:34,gold:1})}</div></div>
+   <div class="btn gold sm" style="margin-top:14px;width:100%">${ic('crown',18)} Upgrade to Premium</div></div></div>`,{nav:'home'});
+
+S.chat=()=>page(`<div class="wrap">${topbar('AI Chat',`<button class="icon-btn" data-go="history" aria-label="Search chats">${ic('search')}</button><button class="icon-btn" data-set-gateway aria-label="Gateway address" title="Gateway address">${ic('globe')}</button><button class="icon-btn" data-new-chat aria-label="New chat">${ic('plus')}</button>`)}
+  <div class="msgs" data-msgs>${msgsHtml()}</div></div>`,{composer:`<div class="cbox"><div class="atts" data-atts hidden></div><div class="askbox"><textarea rows="1" placeholder="Message NOVA…" aria-label="Message" data-chat-input></textarea><button class="attach" aria-label="Attach images" title="Attach images (JPG, PNG, WEBP)" data-attach>${ic('image',20)}</button><button class="send" aria-label="Send" data-send>${ic('send',20)}</button></div><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-file></div>`});
+
+S.voice=()=>page(`<div class="voice">
+  <div class="vtop"><button class="icon-btn" data-back aria-label="Close">${ic('x')}</button><button class="icon-btn" data-go="history" aria-label="Voice history">${ic('clock')}</button></div>
+  <div class="transcript">“Plan me a trip to Japan in November.”<small>NOVA is listening…</small></div>
+  <div class="micwrap"><span class="ring"></span><span class="ring"></span><span class="ring"></span><div class="mic">${ic('mic',58)}</div></div>
+  <div class="wave" aria-hidden="true">${Array.from({length:31},(_,i)=>`<i style="--i:${i};--h:${[10,22,34,26,44,30,18,38,48,28][i%10]}"></i>`).join('')}</div>
+  <div class="chips" style="justify-content:center;margin-top:6px"><span class="chip on">${ic('mic',15)} Recording</span><span class="chip">Voice: Aurora ${ic('chev',14)}</span></div>
+  <div class="vctl"><button class="icon-btn" aria-label="Keyboard" data-go="chat">${ic('kbd')}</button><button class="icon-btn glow" style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--b));color:#fff" aria-label="Stop">${ic('stop',24)}</button><button class="icon-btn" aria-label="Play response">${ic('play',20)}</button></div>
+  <p class="muted" style="margin-top:18px;max-width:300px">Uses on-device speech recognition. Microphone permission required.</p></div>`,{bg:'std'});
+
+S.vision=()=>page(`<div class="wrap">${topbar('AI Vision')}
+  <div class="drop">${novaEl({s:28,x:'50%',y:'30%'})}<div style="height:44px"></div><b style="font-size:16px">Drop in an image to explore</b><span class="sub" style="font-size:13px">JPG, PNG or WebP · up to 10 MB</span></div>
+  <div class="grid2" style="margin:14px 0 4px"><button class="btn" data-pick>${ic('camera',20)} Camera</button><button class="btn ghost" data-pick>${ic('image',20)} Gallery</button></div>
+  <h2>Preview</h2>
+  <div class="glass" style="padding:10px"><div class="photo"><div class="sun"></div><div class="m1"></div><div class="m2"></div></div>
+   <div class="row" style="margin:12px 4px 4px"><div class="grow"><div class="progress"><i style="width:68%"></i></div></div><span class="muted">Uploading 68%</span></div></div>
+  <label class="l" style="margin-top:14px">Ask about this image</label>
+  <div class="askbox"><input value="What kind of landscape is this?" aria-label="Question"><span class="send">${ic('send',20)}</span></div>
+  <h2>Result</h2><div class="glass"><div class="who"><span class="mini"></span>NOVA</div><p style="font-size:15px;line-height:1.55">A stylized mountain landscape at dusk with a glowing sun on the horizon. The purple-to-pink gradient sky suggests a twilight scene.</p></div></div>`);
+
+S.document=()=>page(`<div class="wrap">${topbar('AI Document',`<button class="icon-btn glow" data-pick aria-label="Upload PDF">${ic('upload')}</button>`)}
+  <div class="drop"><div class="ico-badge">${ic('doc',24)}</div><b>Upload a PDF</b><span class="sub" style="font-size:13px">Extract, summarize and ask questions</span><button class="btn sm" data-pick>${ic('upload',18)} Choose file</button></div>
+  <h2>Summary</h2><div class="glass"><div class="row" style="margin-bottom:10px"><div class="ico-badge sm">${ic('doc',18)}</div><div class="grow"><b>Q3-report.pdf</b><span class="s">12 pages · Ready</span></div><span class="tag p">READY</span></div>
+   <p class="sub" style="color:var(--text)">Revenue grew 12% quarter over quarter, driven by subscriptions. Three risks are flagged: supply costs, churn in the free tier, and regional regulation.</p></div>
+  <h2>Ask this document</h2><div class="askbox"><input placeholder="e.g. What are the main risks?" aria-label="Question"><span class="send">${ic('send',20)}</span></div>
+  <h2>Document history</h2><div class="list">${[['Contract-draft.pdf','8 pages · Ready'],['Lecture-notes.pdf','Processing…']].map(d=>`<div class="glass row"><div class="ico-badge sm">${ic('doc',18)}</div><div class="grow"><b>${d[0]}</b><span class="s">${d[1]}</span></div><button class="icon-btn" style="width:38px;height:38px" aria-label="Delete">${ic('trash',18)}</button></div>`).join('')}</div></div>`);
+
+S.translator=()=>page(`<div class="wrap">${topbar('AI Translator')}
+  <div class="row" style="gap:10px"><button class="chip grow" style="justify-content:center;flex:1;padding:13px">${ic('search',15)} Detect language</button><button class="swap" aria-label="Swap languages">${ic('swap',20)}</button><button class="chip on grow" style="justify-content:center;flex:1;padding:13px">Vietnamese</button></div>
+  <div class="glass" style="margin-top:14px"><label class="l" style="margin-top:0">English (detected)</label><div class="field area" style="margin:0;background:transparent;border:0;padding:0"><textarea aria-label="Source text">Where is the nearest train station?</textarea></div></div>
+  <button class="btn" style="margin:14px 0">${ic('translate',20)} Translate</button>
+  <div class="glass" style="border-color:var(--inputb)"><div class="row"><span class="tag p">VIETNAMESE</span><span style="flex:1"></span><button class="icon-btn" style="width:36px;height:36px" aria-label="Copy translation">${ic('copy',17)}</button></div>
+   <p style="font-size:19px;line-height:1.45;margin:12px 0 6px;font-weight:550">Ga tàu gần nhất ở đâu?</p>
+   <div class="divider" style="margin:12px 0"></div><div class="who" style="margin-bottom:4px"><span class="mini"></span>CONTEXT</div><p class="sub">“Ga tàu” is the common word for a train station. A polite version adds “ạ” at the end.</p></div>
+  <h2>History</h2><div class="list">${[['Good morning','Chào buổi sáng'],['Thank you very much','Cảm ơn bạn rất nhiều']].map(h=>`<div class="glass row"><div class="grow"><b>${h[0]}</b><span class="s">${h[1]}</span></div><span class="chev">${ic('chev',18)}</span></div>`).join('')}</div></div>`);
+
+S.writing=()=>page(`<div class="wrap">${topbar('AI Writing')}
+  <div class="chips scroll">${['Email','Article','Social','Report','Grammar','Rewrite','Summarize','Tone'].map((c,i)=>`<span class="chip ${i===0?'on':''}">${c}</span>`).join('')}</div>
+  <label class="l" style="margin-top:18px">What should NOVA write?</label>
+  <div class="field area"><textarea aria-label="Prompt">Polite email asking my landlord to fix the heater.</textarea></div>
+  <label class="l">Tone</label><div class="chips">${['Professional','Friendly','Concise','Persuasive'].map((c,i)=>`<span class="chip ${i===0?'on':''}">${c}</span>`).join('')}</div>
+  <button class="btn" style="margin-top:18px">${ic('spark',20)} Generate</button>
+  <h2>Draft</h2><div class="glass"><p style="font-size:15px;line-height:1.65">Subject: Heater repair request<br><br>Dear Mr. Lee,<br>I hope you're well. The heater in my apartment stopped working earlier this week. Could you arrange a repair at your earliest convenience?<br><br>Thank you,<br>Alex</p>
+   <div class="acts"><button>${ic('copy',14)} Copy</button><button>${ic('refresh',14)} Rewrite</button><button>${ic('edit',14)} Edit</button></div></div></div>`);
+
+S.memory=()=>page(`<div class="wrap">${topbar('AI Memory',`<button class="icon-btn glow" aria-label="Add memory">${ic('plus')}</button>`)}
+  <div class="glass row"><div class="ico-badge">${ic('brain',22)}</div><div class="grow"><b>Memory</b><span class="s" style="white-space:normal">NOVA only remembers what you approve.</span></div>${toggle(1)}</div>
+  <h2>Saved memories</h2><div class="list">${[['I prefer concise answers','Preference'],['I am learning Japanese','Interest'],['I use Android and Flutter','Work']].map(m=>`<div class="glass"><div class="row"><div class="grow"><b style="font-weight:550">${m[0]}</b><span class="tag p" style="margin-top:6px">${m[1]}</span></div><button class="icon-btn" style="width:38px;height:38px" aria-label="Edit">${ic('edit',17)}</button><button class="icon-btn" style="width:38px;height:38px" aria-label="Delete">${ic('trash',17)}</button></div></div>`).join('')}</div>
+  <p class="muted" style="margin:14px 2px">Sensitive details (health, finances, passwords) are never saved automatically.</p>
+  <button class="btn danger" style="margin-top:6px">${ic('trash',18)} Clear all memory</button></div>`);
+
+S.history=(p)=>{const st=p.get('state');
+  const body=st==='loading'?stateView('loading'):st==='error'?stateView('error',{go:'history'}):st==='empty'?stateView('empty',{title:'No conversations yet',text:'Start a chat and it will show up here.',cta:'New chat',go:'chat'}):
+  `<h2 style="margin-top:6px">Today</h2><div class="list">${[['Plan a trip to Japan','Best time to see autumn colors…'],['Debounce in Dart','Add a dispose() method that…']].map(c=>`<div class="glass tap row" data-go="chat"><div class="ico-badge sm">${ic('chat',18)}</div><div class="grow"><b>${c[0]}</b><span class="s">${c[1]}</span></div><span class="chev">${ic('chev',18)}</span></div>`).join('')}</div>
+   <h2>Earlier</h2><div class="list">${[['Summarize Q3 report','The report highlights three…'],['Email to landlord','Dear Mr. Lee, I hope you…'],['Translate menu','Ga tàu gần nhất ở đâu?']].map(c=>`<div class="glass tap row" data-go="chat"><div class="ico-badge sm">${ic('chat',18)}</div><div class="grow"><b>${c[0]}</b><span class="s">${c[1]}</span></div><span class="chev">${ic('chev',18)}</span></div>`).join('')}</div>`;
+  return page(`<div class="wrap">${topbar('Chat History',`<button class="icon-btn" data-go="searchhistory" aria-label="Search history">${ic('clock')}</button>`)}${field('search','Search conversations')}${body}</div>`,{nav:'history'});};
+
+S.searchhistory=(p)=>{const st=p.get('state');
+  const body=st==='empty'?stateView('empty',{title:'No searches yet',text:'Your conversation searches will appear here.'}):
+  `<div class="list">${['autumn Japan','debounce dart','Q3 report','heater email'].map(q=>`<div class="glass row"><span style="color:var(--v)">${ic('search',20)}</span><div class="grow"><b style="font-weight:550">${q}</b></div><button class="icon-btn" style="width:36px;height:36px" aria-label="Remove">${ic('x',16)}</button></div>`).join('')}</div>`;
+  return page(`<div class="wrap">${topbar('Search History',st==='empty'?'':`<button class="chip">Clear all</button>`)}${body}</div>`);};
+
+S.files=(p)=>{const st=p.get('state');
+  const body=st==='loading'?stateView('loading'):st==='empty'?stateView('empty',{title:'No files yet',text:'Documents and images you upload will be listed here.',cta:'Upload a PDF',go:'document'}):
+  `<div class="list">${[['doc','Q3-report.pdf','PDF · 2.4 MB'],['doc','Contract-draft.pdf','PDF · 1.1 MB'],['image','mountain.jpg','Image · 860 KB'],['doc','Lecture-notes.pdf','PDF · 5.0 MB']].map(f=>`<div class="glass row"><div class="ico-badge sm">${ic(f[0],18)}</div><div class="grow"><b>${f[1]}</b><span class="s">${f[2]}</span></div><button class="icon-btn" style="width:38px;height:38px" aria-label="Delete">${ic('trash',17)}</button></div>`).join('')}</div>`;
+  return page(`<div class="wrap">${topbar('File Manager')}<div class="glass" style="margin-bottom:14px"><div class="row" style="margin-bottom:10px"><b class="grow">Storage</b><span class="muted">9.4 MB of 100 MB</span></div><div class="bar-storage"><i></i></div></div>${body}</div>`);};
+
+S.profile=()=>page(`<div class="wrap">${topbar('Profile')}
+  <div class="glass center" style="padding:24px 16px"><div class="avatar" style="width:84px;height:84px;font-size:28px;margin:0 auto 12px">${esc(profInitials())}</div><b style="font-size:20px">${esc(profName())}</b><div class="sub">${esc((getProfile()||{}).email||'Not signed in')}</div><div class="muted" style="margin-top:4px;font-size:12.5px">Local profile on this device · real account sign-in is not connected yet</div><div style="margin-top:10px"><span class="tag p">FREE PLAN</span></div></div>
+  <div class="glass tap promo row" data-go="subscription" style="margin-top:14px"><div class="ico-badge" style="background:linear-gradient(135deg,#F5C76B,#E0A93B);color:#2a1a05;box-shadow:0 0 16px rgba(245,199,107,.5)">${ic('crown',22)}</div><div class="grow"><b>Upgrade to Premium</b><span class="s">Advanced models & higher limits</span></div><span class="chev">${ic('chev',18)}</span></div>
+  <div class="list" style="margin-top:14px">${[['chart','Usage Statistics','usage'],['folder','File Manager','files'],['brain','AI Memory','memory'],['bell','Notifications','notifications'],['shield','Privacy Settings','privacy'],['sliders','Settings','settings']].map(m=>`<div class="glass tap row" data-go="${m[2]}"><div class="ico-badge sm">${ic(m[0],18)}</div><div class="grow"><b style="font-weight:550">${m[1]}</b></div><span class="chev">${ic('chev',18)}</span></div>`).join('')}
+  <div class="glass tap row" data-signout><span style="color:var(--danger)">${ic('logout',20)}</span><div class="grow"><b style="color:var(--danger);font-weight:550">Sign out</b></div></div></div></div>`,{nav:'profile'});
+
+S.settings=()=>page(`<div class="wrap">${topbar('Settings')}
+  <h2 style="margin-top:4px">Appearance</h2><div class="glass"><div class="row"><div class="ico-badge sm">${ic('moon',18)}</div><div class="grow"><b style="font-weight:550">Dark cosmic mode</b><span class="s">Switch to the light cosmic look</span></div><div class="toggle ${theme==='dark'?'on':''}" role="switch" data-theme-toggle></div></div></div>
+  <h2>General</h2><div class="list">${[['globe','Language','English'],['spark','Default model','Fast'],['mic','Voice','Aurora']].map(r=>`<div class="glass tap row"><div class="ico-badge sm">${ic(r[0],18)}</div><div class="grow"><b style="font-weight:550">${r[1]}</b></div><span class="muted">${r[2]}</span><span class="chev">${ic('chev',18)}</span></div>`).join('')}</div>
+  <h2>Account</h2><div class="list"><div class="glass tap row" data-go="privacy"><div class="ico-badge sm">${ic('shield',18)}</div><div class="grow"><b style="font-weight:550">Privacy Settings</b></div><span class="chev">${ic('chev',18)}</span></div>
+  <div class="glass tap row" data-go="notifications"><div class="ico-badge sm">${ic('bell',18)}</div><div class="grow"><b style="font-weight:550">Notifications</b></div><span class="chev">${ic('chev',18)}</span></div></div>
+  <p class="center muted" style="margin-top:22px">NOVA AI · Prototype</p></div>`);
+
+S.subscription=()=>page(`<div class="wrap">${topbar('Premium')}
+  <div class="crown-hero">${novaEl({s:70,x:'50%',y:'44%',gold:1})}<div class="orbit" style="width:210px;height:210px;top:44%;border-color:rgba(245,199,107,.35)"></div></div>
+  <div class="center" style="margin-bottom:20px"><h1 class="big" style="font-size:27px">Shine <span class="goldtext">brighter</span> with Premium</h1><p class="sub" style="margin-top:8px">One AI. Endless Possibilities.</p></div>
+  <div class="glass plan"><h3>Free</h3><p class="muted">Your current plan</p>
+   ${['Limited daily AI messages','Basic AI models','3 documents per month'].map(f=>`<div class="feat">${ic('check',18)}<span>${f}</span></div>`).join('')}</div>
+  <div class="glass plan prem" style="margin-top:14px"><div class="row"><h3 class="grow" style="margin:0">Premium</h3><span class="tag">BEST VALUE</span></div><p class="muted" style="margin:4px 0 4px">Price is shown by Google Play at checkout</p>
+   ${['Much higher usage limits','Advanced AI models','More document processing','Extended AI features','Extra personalization'].map(f=>`<div class="feat">${ic('check',18)}<span>${f}</span></div>`).join('')}
+   <button class="btn gold" style="margin-top:12px">${ic('crown',20)} Upgrade to Premium</button></div>
+  <p class="center muted" style="margin-top:14px">Billing is not connected yet in this prototype.</p></div>`,{bg:'gold'});
+
+S.usage=()=>page(`<div class="wrap">${topbar('Usage Statistics')}<p class="muted" style="margin:-6px 2px 12px"><span class="tag">SAMPLE DATA</span> Numbers below are placeholders.</p>
+  <div class="glass row" style="gap:18px"><div class="donut" style="--pct:40"><div class="inner"><div>12<small>of 30</small></div></div></div><div class="grow"><b style="font-size:17px">Messages today</b><p class="sub" style="margin-top:4px">Free plan limit resets at midnight.</p><button class="link" data-go="subscription" style="margin-top:8px">Get more with Premium</button></div></div>
+  <h2>This week</h2><div class="glass"><div class="bars">${[['M',40],['T',64],['W',52],['T',90],['F',72],['S',30],['S',48]].map(b=>`<div><i style="height:${b[1]}%"></i><span>${b[0]}</span></div>`).join('')}</div></div>
+  <h2>Features</h2><div class="list">${[['image','Vision images','2 of 5 today'],['doc','Documents','1 of 3 this month'],['brain','Memories','3 of 20']].map(u=>`<div class="glass row"><div class="ico-badge sm">${ic(u[0],18)}</div><div class="grow"><b style="font-weight:550">${u[1]}</b><span class="s">${u[2]}</span></div></div>`).join('')}</div></div>`);
+
+S.privacy=()=>page(`<div class="wrap">${topbar('Privacy Settings')}
+  <div class="list">${[['brain','AI memory','Let NOVA remember approved preferences',1],['chart','Analytics','Help improve NOVA with usage analytics',0],['clock','Save chat history','Store conversations in your account',1]].map(r=>`<div class="glass row"><div class="ico-badge sm">${ic(r[0],18)}</div><div class="grow"><b style="font-weight:550">${r[1]}</b><span class="s" style="white-space:normal">${r[2]}</span></div>${toggle(r[3])}</div>`).join('')}</div>
+  <h2>Your data</h2><div class="list"><div class="glass tap row"><div class="ico-badge sm">${ic('download',18)}</div><div class="grow"><b style="font-weight:550">Export my data</b></div><span class="chev">${ic('chev',18)}</span></div></div>
+  <button class="btn danger" style="margin-top:22px">${ic('trash',18)} Delete account and data</button>
+  <p class="muted center" style="margin-top:10px">This permanently deletes your conversations, files and memories.</p></div>`);
+
+S.notifications=(p)=>{const st=p.get('state');
+  const body=st==='empty'?stateView('empty',{title:"You're all caught up",text:'New notifications will appear here.'}):st==='loading'?stateView('loading'):
+  `<div class="list">${[['Welcome to NOVA AI','Your cosmic assistant is ready.','Just now',1],['Document ready','Q3-report.pdf has been summarized.','1h ago',1],['Usage reminder',"You used 80% of today's messages.",'Yesterday',0]].map(n=>`<div class="glass row">${n[3]?'<span class="dot"></span>':'<span style="width:9px"></span>'}<div class="grow"><b>${n[0]}</b><span class="s">${n[1]}</span></div><span class="muted">${n[2]}</span></div>`).join('')}</div>`;
+  return page(`<div class="wrap">${topbar('Notifications',st==='empty'?'':`<button class="chip">Mark all read</button>`)}${body}</div>`);};
+
+/* ===== AI Chat engine =====
+   REAL AI: every reply comes from the NOVA AI Gateway (backend/gateway) which calls the AI model.
+   No canned or fake replies exist in this file. If no gateway is configured, or it cannot be reached,
+   the chat says so honestly instead of pretending. The AI key is NEVER in this file (it lives on the server).
+   Gateway address: window.NOVA_CONFIG.gatewayUrl (below) or the "Set gateway address" button in the chat. */
+window.NOVA_CONFIG=window.NOVA_CONFIG||{gatewayUrl:'',getToken:null};   // getToken: optional async()=>Firebase ID token
+const CHAT_KEY='nova_ai_chat_v1',MAX_CONVS=50,MAX_MSGS=200;
+const IMG_TYPES=['image/jpeg','image/png','image/webp'],MAX_IMGS=4;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let chat=loadChat();
+let gen=null;      // the ONE running generation (or null). Guarantees "no parallel replies".
+let lastSave=0;
+
+function loadChat(){
+  const fresh={v:1,activeId:null,convs:[]};
+  try{
+    const raw=localStorage.getItem(CHAT_KEY);if(!raw)return fresh;
+    const d=JSON.parse(raw);if(!d||!Array.isArray(d.convs))return fresh;
+    const convs=d.convs.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).map(c=>({
+      id:c.id,title:String(c.title||''),updatedAt:+c.updatedAt||0,
+      messages:c.messages.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').map(m=>({
+        id:String(m.id||uid()),role:m.role,content:m.content,variant:+m.variant||0,
+        // a reply that was still "streaming" when the page closed can never be stuck: it becomes "stopped"
+        status:(m.status==='streaming'||!m.status)?'stopped':m.status,
+        images:Array.isArray(m.images)?m.images.filter(x=>x&&typeof x.id==='string'&&IMG_TYPES.includes(x.mime)&&typeof x.thumb==='string'&&x.thumb.startsWith('data:image/jpeg;base64,')).slice(0,MAX_IMGS):[],
+        error:m.error&&typeof m.error.text==='string'?{code:String(m.error.code||''),text:m.error.text}:null,
+        sources:Array.isArray(m.sources)?m.sources.filter(x=>x&&/^https?:\/\//.test(x.url)).slice(0,8).map(x=>({url:x.url,title:String(x.title||x.url)})):[]
+      }))
+    }));
+    return {v:1,activeId:convs.some(c=>c.id===d.activeId)?d.activeId:(convs[0]?convs[0].id:null),convs};
+  }catch(e){return fresh}
+}
+function saveChat(){
+  lastSave=Date.now();
+  try{chat.convs=chat.convs.slice(0,MAX_CONVS);localStorage.setItem(CHAT_KEY,JSON.stringify(chat))}
+  catch(e){/* storage blocked or full: the chat keeps working in memory */}
+}
+const activeConv=()=>chat.convs.find(c=>c.id===chat.activeId)||null;
+const findMsg=(cid,mid)=>{const c=chat.convs.find(x=>x.id===cid);return c?c.messages.find(m=>m.id===mid):null};
+
+/* ---- rendering (same CSS classes as the original static screen) ---- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inlineHtml=t=>esc(t.replace(/^\n+|\n+$/g,'')).replace(/\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const FENCE=/```([\w+#.-]*)[ \t]*\r?\n?([\s\S]*?)(?:```|$)/g;   // also matches a code block that is still streaming
+const codeBlocks=t=>[...t.matchAll(FENCE)].map(m=>m[2].replace(/\r?\n$/,''));
+function mdHtml(text){
+  let out='',pos=0,i=0;
+  for(const m of text.matchAll(FENCE)){
+    if(m.index>pos)out+=inlineHtml(text.slice(pos,m.index));
+    out+=`<div class="code"><div class="h"><span>${esc(m[1]||'code')}</span><span data-copy-code="${i++}" role="button" tabindex="0" style="display:flex;gap:6px;align-items:center">${ic('copy',14)} Copy</span></div><pre>${esc(m[2].replace(/\r?\n$/,''))}</pre></div>`;
+    pos=m.index+m[0].length;
+  }
+  if(pos<text.length)out+=inlineHtml(text.slice(pos));
+  return out;
+}
+function bubbleHtml(m,isLastAi){
+  if(m.role==='user'){
+    const ims=m.images&&m.images.length?`<div class="imgs">${m.images.map(x=>`<img src="${esc(x.thumb)}" alt="Attached image">`).join('')}</div>`:'';
+    return `<div class="bubble user" data-mid="${m.id}">${ims}${esc(m.content).replace(/\n/g,'<br>')}</div>`;
+  }
+  const live=m.status==='streaming';
+  let body=m.content?mdHtml(m.content):'';
+  if(live&&!m.content&&prevHasImages(m))body+='<span class="muted" style="font-size:13.5px">Analyzing image… </span>';
+  if(live)body+=`${m.content?' ':''}<span class="typing"><i></i><i></i><i></i></span>`;   // "thinking" (no text yet) / "answering" dots
+  else if(m.status==='error'&&m.error){
+    body+=`${m.content?'<br><br>':''}<div style="color:var(--danger);font-size:14px;line-height:1.5">${esc(m.error.text)}</div>`;
+    if(m.error.code==='not_configured')body+=`<div class="acts" style="margin-top:8px"><button data-setgw>${ic('sliders',14)} Set gateway address</button></div>`;
+  }
+  else if(!m.content)body='<span class="muted">Response stopped.</span>';
+  else if(m.status==='stopped')body+=' <span class="muted">(stopped)</span>';
+  if(m.sources&&m.sources.length&&!live)body+=`<div style="margin-top:10px;font-size:13px"><span class="muted">Sources</span>${m.sources.map((x,i)=>`<div><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--v)">${i+1}. ${esc(x.title)}</a></div>`).join('')}</div>`;
+  let btns='';
+  if(!live){
+    if(m.content)btns+=`<button data-copy="${m.id}">${ic('copy',14)} Copy</button>`;
+    if(isLastAi)btns+=`<button data-regen>${ic('refresh',14)} ${m.status==='error'?'Retry':'Regenerate'}</button>`;
+  }
+  return `<div class="bubble ai" data-mid="${m.id}"><div class="who"><span class="mini"></span>NOVA</div>${body}${btns?`<div class="acts">${btns}</div>`:''}</div>`;
+}
+function prevHasImages(m){const c=activeConv();if(!c)return false;const i=c.messages.indexOf(m),u=i>0?c.messages[i-1]:null;return !!(u&&u.role==='user'&&u.images&&u.images.length)}
+function msgsHtml(){
+  const c=activeConv();if(!c)return '';
+  let lastAi=-1;c.messages.forEach((m,i)=>{if(m.role==='assistant')lastAi=i});
+  return c.messages.map((m,i)=>bubbleHtml(m,i===lastAi)).join('')
+    +(gen?`<button class="stop" data-stop>${ic('stop',16)} Stop generating</button>`:'');   // only while a reply is being produced
+}
+const viewEl=()=>document.querySelector('.view');
+function keepBottom(fn){                       // auto-scroll, unless the user scrolled up to read
+  const v=viewEl(),near=!v||v.scrollHeight-v.scrollTop-v.clientHeight<120;
+  fn();if(v&&near)v.scrollTop=v.scrollHeight;
+}
+function paint(){const el=document.querySelector('[data-msgs]');if(el)el.innerHTML=msgsHtml()}
+function paintMsg(id){
+  const el=document.querySelector(`[data-mid="${id}"]`),c=activeConv(),m=c&&c.messages.find(x=>x.id===id);
+  if(!el||!m)return paint();
+  el.outerHTML=bubbleHtml(m,false);
+}
+function fitComposer(){                        // grows with Shift+Enter lines (max 120px); unchanged at rest
+  const ta=document.querySelector('[data-chat-input]');if(!ta)return;
+  ta.style.height='auto';
+  ta.style.height=ta.scrollHeight>ta.clientHeight+1?Math.min(ta.scrollHeight,120)+'px':'';
+  const v=viewEl(),cp=document.querySelector('.composer');
+  if(v&&cp)v.style.paddingBottom=Math.max(100,cp.offsetHeight+12)+'px';
+}
+
+/* ---- image attachments (AI Vision) ----
+   Chosen/dropped/pasted images are checked (real file type by content, size), shrunk if big, previewed, then sent to the
+   gateway as base64 together with the question. Full images live in IndexedDB (so follow-up questions still "see" them);
+   chat history in localStorage only keeps a small thumbnail. */
+const MAX_RAW=15*1024*1024,MAX_SIDE=1600,MAX_SEND=3.5*1024*1024;
+let pending=[];                                  // images chosen but not sent yet: {id,name,status:'busy'|'ready',mime,data,thumb}
+let attNote=null;                                // {text,info}: last problem/notice shown in the preview strip
+const memImgs=new Map();let idbP=null;
+function idb(){
+  if(!idbP)idbP=new Promise(res=>{try{const r=indexedDB.open('nova_ai_images_v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}});
+  return idbP;
+}
+async function imgPut(id,rec){
+  memImgs.set(id,rec);const db=await idb();if(!db)return;
+  try{await new Promise(r=>{const tx=db.transaction('img','readwrite');tx.objectStore('img').put(rec,id);tx.oncomplete=tx.onerror=tx.onabort=()=>r()})}catch(e){}
+}
+async function imgGet(id){
+  if(memImgs.has(id))return memImgs.get(id);const db=await idb();if(!db)return null;
+  try{return await new Promise(r=>{const q=db.transaction('img').objectStore('img').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}
+}
+function sniffImg(b){
+  if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF)return 'image/jpeg';
+  if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)return 'image/png';
+  if(b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50)return 'image/webp';
+  return null;
+}
+const blobToB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('read'));r.readAsDataURL(blob)});
+const toBlob=(cv,type,q)=>new Promise(res=>cv.toBlob(res,type,q));
+function drawTo(bmp,w,h,white){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');if(white){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(bmp,0,0,w,h);return cv}
+async function processImage(file){
+  const nm=file.name||'image';
+  if(file.size>MAX_RAW)throw new Error(`"${nm}" is larger than 15 MB.`);
+  const head=new Uint8Array(await file.slice(0,16).arrayBuffer()),mime=sniffImg(head);
+  if(!mime)throw new Error(`"${nm}" is not a JPG, PNG or WEBP image.`);
+  let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw new Error(`"${nm}" could not be read as an image (it may be damaged).`)}
+  const w0=bmp.width,h0=bmp.height;
+  if(!w0||!h0)throw new Error(`"${nm}" has no readable picture.`);
+  let blob=file,outMime=mime,scale=Math.min(1,MAX_SIDE/Math.max(w0,h0));
+  if(!(scale===1&&file.size<=1.5*1024*1024)){          // big picture: shrink, keep text readable
+    for(let tries=0;tries<4;tries++){
+      const w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
+      let b=null,m='image/jpeg';
+      if(mime==='image/png'){b=await toBlob(drawTo(bmp,w,h,false),'image/png');m='image/png';if(!b||b.size>MAX_SEND){b=null;m='image/jpeg'}}
+      if(!b)b=await toBlob(drawTo(bmp,w,h,true),'image/jpeg',0.88);
+      if(!b)throw new Error(`"${nm}" could not be prepared.`);
+      blob=b;outMime=m;if(b.size<=MAX_SEND)break;scale*=0.75;
+    }
+    if(blob.size>MAX_SEND)throw new Error(`"${nm}" is still too large after shrinking.`);
+  }
+  const ts=Math.min(1,320/Math.max(w0,h0)),tc=drawTo(bmp,Math.max(1,Math.round(w0*ts)),Math.max(1,Math.round(h0*ts)),true);
+  const tb=await toBlob(tc,'image/jpeg',0.7);
+  try{bmp.close()}catch(e){}
+  return {mime:outMime,data:await blobToB64(blob),thumb:'data:image/jpeg;base64,'+await blobToB64(tb)};
+}
+function attsHtml(){
+  const items=pending.map(a=>`<div class="att ${a.status==='busy'?'busy':''}">${a.thumb?`<img src="${esc(a.thumb)}" alt="${esc(a.name)}">`:''}<button data-rm-att="${a.id}" aria-label="Remove image">${ic('x',12)}</button></div>`).join('');
+  const note=attNote?`<div class="attmsg ${attNote.info?'info':''}" role="alert">${esc(attNote.text)}</div>`:(pending.some(a=>a.status==='busy')?'<div class="attmsg info">Preparing image…</div>':'');
+  return items+note;
+}
+function paintAtts(){
+  const el=document.querySelector('[data-atts]');if(!el)return;
+  el.innerHTML=attsHtml();el.hidden=!(pending.length||attNote);fitComposer();
+}
+async function addFiles(list){
+  if(!document.querySelector('[data-atts]'))return;
+  attNote=null;
+  const files=[...list].filter(f=>f);
+  const room=MAX_IMGS-pending.length;
+  if(files.length>room)attNote={text:room>0?`You can attach up to ${MAX_IMGS} images per message. Only ${room} more were added.`:`You can attach up to ${MAX_IMGS} images per message. Remove one first.`};
+  paintAtts();
+  const notes=[];
+  await Promise.all(files.slice(0,Math.max(0,room)).map(async f=>{
+    const a={id:uid(),name:f.name||'image',status:'busy',mime:'',data:'',thumb:''};pending.push(a);paintAtts();
+    try{Object.assign(a,await processImage(f),{status:'ready'})}
+    catch(e){pending=pending.filter(x=>x!==a);notes.push(e.message||'Could not load the image.')}
+    paintAtts();
+  }));
+  if(notes.length){attNote={text:notes.join(' ')};paintAtts()}
+}
+
+/* ---- talking to the AI Gateway (real streaming over Server-Sent Events) ---- */
+const GW_KEY='nova_ai_gateway_url',DEFAULT_GW='http://localhost:8080';
+function gatewayUrl(){
+  let u='';try{u=localStorage.getItem(GW_KEY)||''}catch(e){}
+  u=u||(window.NOVA_CONFIG&&window.NOVA_CONFIG.gatewayUrl)||DEFAULT_GW;   // default: the gateway on this computer
+  return String(u).trim().replace(/\/+$/,'');
+}
+async function buildContext(conv,msg){    // the conversation so far (text + images) = the AI's memory
+  const prior=conv.messages.slice(0,conv.messages.indexOf(msg));
+  let budget=8;const keep=new Set();             // newest pictures are sent; older ones are mentioned in text only
+  for(let i=prior.length-1;i>=0;i--){const m=prior[i];if(m.role==='user'&&m.images&&m.images.length&&m.images.length<=budget){keep.add(m);budget-=m.images.length}}
+  const out=[];
+  for(const m of prior){
+    let t=m.content.trim();const ims=[];
+    if(m.role==='user'&&m.images&&m.images.length){
+      if(keep.has(m)){for(const im of m.images){const rec=await imgGet(im.id);if(rec&&rec.data)ims.push({mime:rec.mime,data:rec.data});else t+=(t?'\n':'')+'[An attached image is no longer available.]'}}
+      else t+=(t?'\n':'')+'[Earlier attached image(s) are not included any more.]';
+    }
+    if(!t&&!ims.length)continue;
+    const e={role:m.role,content:t.length>16000?t.slice(0,16000):t};if(ims.length)e.images=ims;out.push(e);
+  }
+  let list=out.slice(-40),total=list.reduce((n,m)=>n+m.content.length,0);
+  while(list.length>1&&total>110000){total-=list.shift().content.length}
+  while(list.length&&list[0].role!=='user')list.shift();
+  return list;
+}
+const ERR={
+  not_configured:'NOVA is not connected to an AI service yet, so no answer was generated. Set the AI Gateway address to start chatting.',
+  network:"Can't reach the AI Gateway. Make sure it is running (node src/index.js) and the address is correct, then press Retry.",
+  timeout:'The AI took too long to respond. Press Retry to try again.',
+  stream_interrupted:'The response was interrupted. Press Retry to try again.',
+  empty_response:'The AI returned an empty response. Press Retry to try again.',
+  bad_context:'There is no question to answer yet.'
+};
+function startGen(conv,msg){
+  const g=gen={convId:conv.id,msgId:msg.id,ac:new AbortController(),timer:null,timedOut:false,raf:0};
+  runGen(g,conv,msg).catch(e=>{console.error(e);failGen(g,'network')});   // never leave the UI stuck in "generating"
+}
+function failGen(g,code,text){
+  if(gen!==g)return;
+  const m=findMsg(g.convId,g.msgId);
+  if(m)m.error={code,text:text||ERR[code]||'Something went wrong. Press Retry to try again.'};
+  finishGen('error');
+}
+async function runGen(g,conv,msg){
+  const base=gatewayUrl();
+  if(!base)return failGen(g,'not_configured');
+  const messages=await buildContext(conv,msg);
+  if(gen!==g)return;
+  if(!messages.length||messages[messages.length-1].role!=='user')return failGen(g,'bad_context');
+  const arm=ms=>{clearTimeout(g.timer);g.timer=setTimeout(()=>{g.timedOut=true;g.ac.abort()},ms)};
+  arm(60000);                                   // time allowed for the first answer bytes; re-armed on every chunk
+  let r;
+  try{
+    const headers={'Content-Type':'application/json'};
+    const gt=window.NOVA_CONFIG&&window.NOVA_CONFIG.getToken;
+    if(typeof gt==='function'){const tok=await gt();if(tok)headers.Authorization='Bearer '+tok}
+    r=await fetch(base+'/v1/chat/stream',{method:'POST',headers,body:JSON.stringify({messages}),signal:g.ac.signal});
+  }catch(e){return failGen(g,g.timedOut?'timeout':'network')}
+  if(gen!==g)return;
+  if(!r.ok){
+    let j=null;try{j=await r.json()}catch(e){}
+    const er=j&&j.error||{};
+    return failGen(g,er.code||('http_'+r.status),er.message||`The AI Gateway returned an error (${r.status}).`);
+  }
+  if(!r.body||!r.body.getReader)return failGen(g,'network','This browser cannot read streamed responses.');
+  const m=findMsg(g.convId,g.msgId);if(!m)return finishGen('stopped');
+  const rd=r.body.getReader(),dec=new TextDecoder();
+  let buf='',outcome=null;
+  const handle=ev=>{
+    for(const line of ev.split('\n')){
+      if(!line.startsWith('data:'))continue;
+      let j;try{j=JSON.parse(line.slice(5).trim())}catch(e){continue}
+      if(j.type==='delta'&&typeof j.text==='string'){
+        m.content+=j.text;
+        if(!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;if(gen===g)keepBottom(()=>paintMsg(m.id))});
+        if(Date.now()-lastSave>800)saveChat();
+      }else if(j.type==='sources'&&Array.isArray(j.items)){
+        m.sources=j.items.filter(x=>x&&typeof x.url==='string'&&/^https?:\/\//.test(x.url)).slice(0,8).map(x=>({url:x.url,title:String(x.title||x.url)}));
+      }else if(j.type==='error'){outcome={err:j.code||'error',text:j.message};return}
+      else if(j.type==='done'){outcome={done:true};return}
+    }
+  };
+  try{
+    for(;;){
+      const {value,done}=await rd.read();
+      if(gen!==g)return;
+      if(done)break;
+      arm(45000);
+      buf=(buf+dec.decode(value,{stream:true})).replace(/\r\n/g,'\n');
+      let i;
+      while(!outcome&&(i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);handle(ev)}
+      if(outcome)break;
+    }
+  }catch(e){if(gen!==g)return;return failGen(g,g.timedOut?'timeout':'stream_interrupted')}
+  try{rd.cancel()}catch(e){}
+  if(gen!==g)return;
+  if(outcome&&outcome.done)return finishGen('complete');
+  if(outcome&&outcome.err)return failGen(g,outcome.err,outcome.text);
+  failGen(g,m.content?'stream_interrupted':'empty_response');   // stream ended without a "done" event
+}
+function finishGen(status){
+  const g=gen;if(!g)return;
+  gen=null;clearTimeout(g.timer);if(g.raf)cancelAnimationFrame(g.raf);
+  try{g.ac.abort()}catch(e){}                   // this is what makes Stop real: the request is cancelled, the server stops the AI
+  const m=findMsg(g.convId,g.msgId);if(m)m.status=status;
+  const c=chat.convs.find(x=>x.id===g.convId);if(c)c.updatedAt=Date.now();
+  saveChat();keepBottom(paint);
+}
+const stopGen=()=>finishGen('stopped');
+async function setGatewayAddress(){
+  const cur=gatewayUrl();
+  const v=prompt('Gateway address (where backend/gateway is running).\nDefault: '+DEFAULT_GW,cur||DEFAULT_GW);
+  if(v===null)return;                          // cancelled
+  const u=v.trim().replace(/\/+$/,'');
+  if(u&&!/^https?:\/\/[^\s/]+/i.test(u)){alert('The address must start with http:// or https://');return}
+  try{u?localStorage.setItem(GW_KEY,u):localStorage.removeItem(GW_KEY)}catch(e){}   // only the address is stored, never any key
+  const base=gatewayUrl();
+  let msg;                                     // real connection test: GET /healthz
+  try{
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);
+    const r=await fetch(base+'/healthz',{signal:ac.signal});clearTimeout(t);
+    msg=r.ok?'Connected to the gateway at '+base+'.':'The gateway at '+base+' answered with error '+r.status+'.';
+  }catch(e){msg="Saved, but can't reach "+base+'. Is the gateway running? Is the address right?'}
+  alert(msg);
+  const c=activeConv(),last=c&&c.messages[c.messages.length-1];
+  if(!gen&&last&&last.role==='assistant'&&last.status==='error')regenerate();   // retry the failed message with the new address
+}
+
+
+/* ---- actions ---- */
+function sendMessage(){
+  const ta=document.querySelector('[data-chat-input]');
+  if(!ta||gen)return false;                    // ignored while a reply is running
+  const text=ta.value.replace(/\s+$/,'');
+  if(pending.some(a=>a.status==='busy')){attNote={text:'Please wait, the image is still being prepared.',info:true};paintAtts();return false}
+  const imgs=pending.filter(a=>a.status==='ready');
+  if(!text.trim()&&!imgs.length)return false;
+  let c=activeConv();
+  if(!c){c={id:uid(),title:'',updatedAt:Date.now(),messages:[]};chat.convs.unshift(c);chat.activeId=c.id}
+  if(!c.title)c.title=text.replace(/\s+/g,' ').slice(0,40)||'Image';
+  imgs.forEach(a=>imgPut(a.id,{mime:a.mime,data:a.data}));
+  c.messages.push({id:uid(),role:'user',content:text,variant:0,status:'complete',images:imgs.map(a=>({id:a.id,mime:a.mime,thumb:a.thumb}))});
+  const ai={id:uid(),role:'assistant',content:'',variant:0,status:'streaming',error:null,sources:[]};
+  c.messages.push(ai);
+  if(c.messages.length>MAX_MSGS)c.messages=c.messages.slice(-MAX_MSGS);
+  c.updatedAt=Date.now();
+  chat.convs=[c,...chat.convs.filter(x=>x!==c)];
+  ta.value='';pending=[];attNote=null;paintAtts();fitComposer();
+  startGen(c,ai);saveChat();paint();
+  const v=viewEl();if(v)v.scrollTop=v.scrollHeight;
+  return true;
+}
+function regenerate(){
+  if(gen)return;
+  const c=activeConv(),last=c&&c.messages[c.messages.length-1];
+  if(!last||last.role!=='assistant')return;
+  const ai={id:uid(),role:'assistant',content:'',variant:(last.variant||0)+1,status:'streaming',error:null,sources:[]};
+  c.messages[c.messages.length-1]=ai;c.updatedAt=Date.now();
+  startGen(c,ai);saveChat();paint();
+  const v=viewEl();if(v)v.scrollTop=v.scrollHeight;
+}
+function newChat(){
+  stopGen();
+  chat.activeId=null;saveChat();               // the new conversation is created on the first message
+  const ta=document.querySelector('[data-chat-input]');
+  if(ta){ta.value='';fitComposer();ta.focus()}
+  paint();
+}
+async function copyText(text){
+  try{if(navigator.clipboard&&window.isSecureContext!==false){await navigator.clipboard.writeText(text);return true}}catch(e){}
+  try{                                         // fallback when the Clipboard API is unavailable or blocked
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);
+    const ok=document.execCommand('copy');ta.remove();return !!ok;
+  }catch(e){return false}
+}
+async function copyWithFeedback(btn,text){
+  if(!btn.dataset.orig)btn.dataset.orig=btn.innerHTML;
+  const ok=await copyText(text);
+  btn.innerHTML=`${ic(ok?'check':'alert',14)} ${ok?'Copied':'Copy failed'}`;
+  clearTimeout(btn._t);
+  btn._t=setTimeout(()=>{if(btn.isConnected){btn.innerHTML=btn.dataset.orig;delete btn.dataset.orig}},1600);
+}
+
+/* ---- events (delegated, so they survive every re-render) ---- */
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-send]')){sendMessage();return}
+  if(t.closest('[data-stop]')){stopGen();return}
+  if(t.closest('[data-regen]')){regenerate();return}
+  if(t.closest('[data-new-chat]')){newChat();return}
+  if(t.closest('[data-attach]')){const f=document.querySelector('[data-file]');if(f)f.click();return}
+  const rm=t.closest('[data-rm-att]');if(rm){pending=pending.filter(a=>a.id!==rm.dataset.rmAtt);attNote=null;paintAtts();return}
+  if(t.closest('[data-setgw],[data-set-gateway]')){setGatewayAddress();return}
+  const cp=t.closest('[data-copy]');
+  if(cp){const c=activeConv(),m=c&&c.messages.find(x=>x.id===cp.dataset.copy);if(m)copyWithFeedback(cp,m.content);return}
+  const cc=t.closest('[data-copy-code]');
+  if(cc){
+    const b=cc.closest('[data-mid]'),c=activeConv(),m=b&&c&&c.messages.find(x=>x.id===b.dataset.mid);
+    const code=m?codeBlocks(m.content)[+cc.dataset.copyCode]:null;
+    if(code!=null)copyWithFeedback(cc,code);
+  }
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t.matches)return;
+  if(t.matches('[data-chat-input]')){
+    // Enter sends, Shift+Enter = new line. Ignore Enter that confirms an IME word (Vietnamese Telex/VNI, Chinese, Japanese...)
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();sendMessage()}
+  }else if(t.matches('[data-copy-code]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}
+});
+document.addEventListener('change',e=>{const f=e.target;if(f.matches&&f.matches('[data-file]')){const l=[...f.files];f.value='';addFiles(l)}});
+const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+document.addEventListener('dragover',e=>{if(!document.querySelector('[data-atts]'))return;e.preventDefault();if(hasFiles(e)){const v=viewEl();if(v)v.classList.add('dropping')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget){const v=viewEl();if(v)v.classList.remove('dropping')}});
+document.addEventListener('drop',e=>{
+  if(!document.querySelector('[data-atts]'))return;
+  e.preventDefault();const v=viewEl();if(v)v.classList.remove('dropping');
+  if(hasFiles(e))addFiles(e.dataTransfer.files);
+});
+document.addEventListener('paste',e=>{
+  const t=e.target;if(!t.matches||!t.matches('[data-chat-input]'))return;
+  const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>f.type.startsWith('image/'));
+  if(fs.length){e.preventDefault();addFiles(fs)}
+});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-chat-input]'))fitComposer()});
+document.addEventListener('keydown',e=>{                       // Enter in a login/register field = press the main button
+  const t=e.target;if(e.key!=='Enter'||e.isComposing||!t.matches||!t.matches('[data-f]'))return;
+  const b=document.querySelector('[data-login],[data-register]');if(b){e.preventDefault();b.click()}
+});
+addEventListener('pagehide',()=>{if(gen)stopGen();else saveChat()});
+
+/* ===== runtime / router ===== */
+let theme='dark';
+const root=document.getElementById('root');
+function render(){
+  const raw=(location.hash.replace(/^#\/?/,'')||'splash');
+  const [name,qs]=raw.split('?'),p=new URLSearchParams(qs||'');
+  if(p.get('theme'))theme=p.get('theme');
+  document.documentElement.dataset.theme=theme;
+  if(name!=='chat'&&gen)stopGen();
+  if(name!=='chat'){pending=[];attNote=null}
+  const fn=S[name]||S.splash,pg=fn(p);
+  root.innerHTML=`<div class="app ${pg.nav?'has-nav':''}" data-screen="${name}">${cosmos(pg.bg)}<main class="view" ${pg.composer?'style="padding-bottom:100px"':''}>${pg.inner}</main>${pg.nav?nav(pg.nav):''}${pg.composer?`<div class="composer" ${pg.nav?'style="bottom:84px"':''}>${pg.composer}</div>`:''}</div>`;
+  document.title='NOVA AI — '+name;
+  if(pg.composer){const v=root.querySelector('.view');v.scrollTop=v.scrollHeight;paintAtts()}
+}
+const fval=k=>{const el=document.querySelector(`[data-f="${k}"]`);return el?el.value.trim():''};
+const showMsg=m=>{const el=document.querySelector('[data-form-msg]');if(el)el.textContent=m};
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-login]')){
+    const em=fval('email');
+    if(!EMAIL_RE.test(em))return showMsg('Enter a valid email address.');
+    if(!fval('password'))return showMsg('Enter your password.');
+    const old=getProfile();                                   // keep the name chosen at registration for the same email
+    setProfile({name:old&&old.email.toLowerCase()===em.toLowerCase()?old.name:nameFromEmail(em),email:em});
+    location.hash='#/home';return;
+  }
+  if(t.closest('[data-register]')){
+    const nm=fval('name'),em=fval('email'),pw=fval('password');
+    if(!nm)return showMsg('Enter your full name.');
+    if(!EMAIL_RE.test(em))return showMsg('Enter a valid email address.');
+    if(pw.length<8)return showMsg('Password must be at least 8 characters.');
+    if(pw!==fval('password2'))return showMsg('The two passwords do not match.');
+    setProfile({name:nm,email:em});location.hash='#/home';return;
+  }
+  if(t.closest('[data-google]')){showMsg('Google sign-in is not connected yet. Use email and password.');return}
+  if(t.closest('[data-signout]')){setProfile(null);location.hash='#/login';return}
+  if(t.closest('[data-back]')){history.length>1?history.back():(location.hash='#/home');return}
+  const ob=t.closest('[data-ob]');if(ob){if(obStep>=2){obStep=0;location.hash='#/login'}else{obStep++;render()}return}
+  const tt=t.closest('[data-theme-toggle]');if(tt){theme=theme==='dark'?'light':'dark';render();return}
+  const tg=t.closest('[data-toggle]');if(tg){tg.classList.toggle('on');return}
+  const g=t.closest('[data-go]');if(g){location.hash='#/'+g.dataset.go}
+});
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>

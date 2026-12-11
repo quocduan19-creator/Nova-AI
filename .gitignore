@@ -1,0 +1,19 @@
+
+# Build output
+# Signing secrets - NEVER commit
+# secrets / local config - never commit
+**/key.properties
+*.jks
+*.keystore
+.dart_tool/
+.env
+.env.*
+NOVA_AI.apk
+android/app/build.gradle.kts.bak
+android/key.properties
+android/local.properties
+build/
+google-services.json
+key.properties
+node_modules/
+service-account*.json
