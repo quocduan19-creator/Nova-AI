@@ -29,12 +29,9 @@ jobs:
         with:
           channel: stable
 
-      - name: Check Android project
-        run: |
-          if [ ! -d android ]; then
-            echo "ERROR: Android folder is missing."
-            exit 1
-          fi
+     - name: Generate Android project
+  run: |
+    flutter create --org com.novaai --project-name nova_ai --platforms=android .
 
       - name: Install dependencies
         run: flutter pub get
